@@ -85,7 +85,7 @@ while read lease ; do
   leaseTime=`echo $lease|cut -f1 -d\ `
   leaseIP=`echo $lease|cut -f2 -d\ `
   if [ $leaseTime -lt 0 ] ; then
-    if [ `$ipt -S $leaseChain|egrep \ $leaseIP/32\ \|\ $leaseIP\ |fgrep -- "$iptWhiteRule"| wc -l` -lt 1 ] ; then
+    if [ `$ipt -S $iptChain|egrep \ $leaseIP/32\ \|\ $leaseIP\ |fgrep -- "$iptWhiteRule"| wc -l` -lt 1 ] ; then
       echo Adding new whitelist rule for $leaseIP
       $ipt -I $iptChain -s $leaseIP $iptWhiteRule
     fi
@@ -93,7 +93,7 @@ while read lease ; do
     echo Expiring lease for $leaseIP
     $ipt -D $iptChain -s $leaseIP $iptDropRule
     sed -i /$leaseIP/d $leaseFile
-  elif [ $leaseTime -ge 0 -a `$ipt -S $leaseChain|egrep \ $leaseIP/32\ \|\ $leaseIP\ |wc -l` -lt 1 ] ; then
+  elif [ $leaseTime -ge 0 -a `$ipt -S $iptChain|egrep \ $leaseIP/32\ \|\ $leaseIP\ |wc -l` -lt 1 ] ; then
     echo Adding new rule for $leaseIP
     $ipt -A $iptChain -s $leaseIP $iptDropRule
   fi
